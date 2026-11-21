@@ -1,10 +1,14 @@
 import os
 import re
-import requests
 import json
 import difflib
 import time
 from typing import List, Dict
+
+try:
+    import requests
+except ImportError:
+    requests = None
 
 try:
     from google import genai

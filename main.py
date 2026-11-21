@@ -1,9 +1,11 @@
 import os
-from dotenv import load_dotenv
-from qa_analyzer import QAAnalyzer
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
-# Load environment variables from .env file
-load_dotenv()
+from qa_analyzer import QAAnalyzer
 
 def main():
     print("--- QA Analyzer (Jira & Gemini Pipeline) ---")
