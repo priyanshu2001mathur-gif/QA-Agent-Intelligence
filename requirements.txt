@@ -1,0 +1,4 @@
+google-genai
+requests
+PyPDF2
+python-dotenv

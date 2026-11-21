@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.pdf
+# Keep inputs but ignore the generated outputs
+outputs/*
+!outputs/.gitkeep

@@ -1,0 +1,13 @@
+{
+  "step_patterns": [
+    "Given I am on the {page} homepage",
+    "When I click the {button} button",
+    "And I enter {value} in the {field} field",
+    "Then I verify that the {element} is displayed",
+    "And I select {value} from the {dropdown} dropdown",
+    "When I log in to {system} as {role}",
+    "And I navigate to the {page} page",
+    "Then I verify that the {entity} record exists",
+    "When I run the {job} job"
+  ]
+}

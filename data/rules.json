@@ -1,0 +1,9 @@
+{
+  "Vendor Registration": {
+    "required_fields": ["Email", "TIN", "Organization Type"],
+    "validation_logic": "TIN must be 9 digits"
+  },
+  "Login": {
+    "security_rules": ["Password must have 1 special character", "Lock account after 5 attempts"]
+  }
+}

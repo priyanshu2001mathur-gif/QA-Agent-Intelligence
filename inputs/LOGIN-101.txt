@@ -1,0 +1,6 @@
+Summary: User Login to Advantage System
+1. Open the Advantage Login page
+2. Enter valid username "admin"
+3. Enter valid password "password123"
+4. Click the "Login" button
+5. Verify the user is redirected to the Dashboard

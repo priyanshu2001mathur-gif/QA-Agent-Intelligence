@@ -1,0 +1,109 @@
+﻿Feature: Workflow for SAMPLE-ADV-001
+
+
+  Scenario: E2E - Vendor Registration and Subsequent Update Verification Flow (New Vendor)
+    Given I am on the Advantage Vendor Self Service (VSS) homepage
+    When I click the "Sign Up" button to begin the registration process
+    And I enter required information on the Sign Up page:
+      | Field           | Value               |
+      | Email           | newvendor@test.com  |
+      | Password        | SecurePassword1!    |
+      | Confirm Password| SecurePassword1!    |
+    And I verify that the password meets all required criteria in the Password Criteria pop-up
+    And I select the "I agree with User Agreement Policy" check box
+    And I click "Sign Up" to continue
+    Then I verify that the "Completed: User Sign Up" window appears
+    When I select "Continue" to proceed to the "Search for an Existing Account" page
+    And I verify that no existing vendor account is found based on search criteria
+    And I select "New Registration" to continue to "Account Information" step
+    And I populate all required fields on the "Account Information" page:
+      | Field                      | Value              |
+      | Organization Type          | Company            |
+      | 1099 Classification        | Profit Corporation |
+      | Taxpayer ID Number Type    | EIN                |
+      | Create Taxpayer ID Number  | 123456789          |
+      | Re-enter Taxpayer ID Number| 123456789          |
+      | Healthcare Provider        | No                 |
+    And I select "Continue" to transition to the "Address Information" step
+    And I populate required fields on the "Address Information" page for "Primary Address" and "Payment Address" types
+    And I select "Continue" to transition to the "Business Information" step
+    And I populate required fields on the "Business Information" page
+    And I select "Continue" to transition to the "Summary Information" step
+    And I review all information on the "Summary Information" page
+    And I click the "Submit Registration" button
+    Then I verify that the "Congratulations!" page displays with a "Vendor Code" and links to download W-9 and Registration Application forms
+    When I log in to Advantage Financial (FIN) as an administrator
+    And I navigate to the Vendor Customer (VCUST) page
+    And I search for the newly registered vendor using the Vendor Code from VSS
+    Then I verify that the vendor record exists in FIN with a pending status for approval
+
+  Scenario: E2E - Vendor Updates and Backend Synchronization (Post-Registration)
+    Given I have a registered vendor account in VSS with pending changes from initial registration
+    When I log in to VSS as the registered vendor
+    And I navigate to "My Account" page
+    And I select "Change TIN" from the "Account Information" tab-level menu
+    And I modify the Taxpayer ID Number and other legal information on the Change TIN page
+    And I select "Save Changes"
+    Then I verify that I am taken to a "Thank You" page, indicating the changes are pending review
+    When I navigate to the "Organization Information" section under "My Account"
+    And I enter "Location Name" and "Location Web Address"
+    And I enter "Number of Employees" and "Annual Income" values
+    And I navigate to the "Legal Information" section under "My Account"
+    And I enter "Alias/DBA" and "Name on check" values
+    And I navigate to the "EFT Information" section under "My Account"
+    And I enter "Remittance Advice Transmission Mode" as "Postal"
+    And I navigate to the "Executive Compensation" section under "My Account"
+    And I enter "Officer Name 1" and "Officer Compensation 1" values
+    And I select "Save"
+    Then I verify that I am taken to a "Thank You" page, indicating the changes are pending review
+    When I navigate to the "Commodities" tab under "My Account"
+    And I add one or more new commodity records
+    And I delete one or more existing commodity records
+    And I navigate to the "Service Areas" tab under "My Account"
+    And I add one or more new service area records
+    And I navigate to the "Business Types" tab under "My Account"
+    And I add one or more new business type records
+    And I navigate to the "Addresses and Contacts" tab under "My Account"
+    And I add a new address and a new contact record
+    And I modify an existing address and an existing contact record
+    Then I observe a "Pending Changes" indicator on the respective tabs in VSS
+    When I log in to Advantage Financial (FIN) as an administrator
+    And I run the "Tracking table to VCM job" batch process
+    And I navigate to the Vendor Contract Maintenance (VCMT) page
+    And I search for the vendor with pending changes and select "Submit VCM" action
+    Then I verify that the changes are successfully applied to the VCUST record
+    When I log in to VSS as the registered vendor again
+    And I navigate to "My Account" page
+    Then I verify that the "Pending Changes" indicator is no longer visible on the respective tabs
+
+  Scenario: Negative - Attempt to Change TIN while another Change is Pending Approval
+    Given I have a registered vendor account in VSS
+    And I have submitted a "Change TIN" request to update my Taxpayer Identification Number
+    And the change request has a "Pending Approval" status in FIN
+    When I log in to VSS as the registered vendor
+    And I navigate to "My Account" page
+    And I select "Change TIN" from the "Account Information" tab-level menu
+    And I attempt to submit a second change to the TIN number
+    Then I verify that the system displays an error message: "A change to your Classification, DBA Name, Legal Name, Legal Address, and Detail TIN Type is still pending approval. Additional changes to your TIN and TIN Type information cannot be made until all existing changes are approved and accepted."
+
+  Scenario: Edge Case - W-8 Form Submission without Foreign Classification
+    Given I am registering a new vendor account in VSS
+    When I populate the "Account Information" page and set "Organization Type" to "Company"
+    And I do NOT set the "Organization Classification" to "Foreign Business Entity"
+    And I navigate to the "Business Information" step
+    And I attempt to add a W-8 Form
+    Then I verify that the system displays an error message: "If the Classification does not equal Foreign, W-8 Form must be blank." (System User Guide)
+
+  Scenario: Positive - Download Substitute W-9 Certification Form
+    Given I am a registered vendor in VSS
+    When I navigate to the "My Account" page
+    And I click on the "Download Substitute W-9 certification form" link
+    Then I verify that a PDF version of the W-9 form is successfully generated and opened
+
+  Scenario: Edge Case - Inactive Address Management
+    Given I am a registered vendor in VSS
+    When I navigate to the "My Account" > "Addresses and Contacts" tab
+    And I click the "Hide/Show Inactive Addresses" button to set it to "Hide Inactive Addresses"
+    Then I verify that all address types with an "Active To Date" less than the current system date are hidden from view
+    When I click the "Hide/Show Inactive Addresses" button again to set it to "Show Inactive Addresses"
+    Then I verify that the hidden address types are displayed once again under the Edit Address page
